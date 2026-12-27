@@ -26,7 +26,7 @@
 | P0-2 | §5.1-3 | 行为契约冻结文档 `docs/behavior-contract.md` | done | `92c5285` | §4.7 与 §8 六项逐条核对，24 种日志事件；`npm test` 275 pass（含 golden 10/10，Node v24.24.0） | §4.7 预览按现有末行记录，已获批准 |
 | P0-3 | §5.1-4 | 265 测试可迁移性盘点 `docs/test-migration-inventory.md` | done | `023f30b` | A 56 + B 122 + C 87 = 265，逐项对照测试名与行号，C 全部保留；`npm test` 275 pass（含 golden 10/10，Node v24.24.0） | - |
 | P0-4 | §5.1-5 | 基准基线记录 `docs/refactor-baseline.md` + replay 统计 | done | `5870031` | 29 份历史资料；`node test/replay-stats.mjs` 10/10，已计 54,061 token，L2 提议/推迟/确认 1/1/0，L3 确认 1；`npm test` 275 pass（Node v24.24.0） | - |
-| P0-5 | §5.1-1 | 真实宿主 CI 门禁加固（固定版本矩阵、缓存、golden、pack dry-run） | todo | - | - | - |
+| P0-5 | §5.1-1 | 真实宿主 CI 门禁加固（固定版本矩阵、缓存、golden、pack dry-run） | done | `da258f2`、`8f92cf3` | 本地及两平台 Node 24 均 275 pass、golden 10/10、Pi 1.5.2/1.7.0/1.11.0/1.12.0 通过，Ubuntu 的 Billion 通过，CI pack 29 文件 | 经批准固定回放路径计费长度，仅保留 Ubuntu/Windows Node 24 |
 
 ## P1 抽核心、换装配（行为零变化）
 
@@ -70,7 +70,7 @@
 
 | 阶段 | 验收项（摘自方案 §5 验收） | 状态 | 证据（命令/输出摘要/CI run） |
 |---|---|---|---|
-| P0 | golden 离线重放与现网一致；契约文档逐条核对；CI 门禁、`npm pack --dry-run` 绿 | todo | - |
+| P0 | golden 离线重放与现网一致；契约文档逐条核对；CI 门禁、`npm pack --dry-run` 绿 | done | 离线 golden 10/10、契约逐条核对；[CI 52182383095](https://github.com/shenshuoyaoyouguang/pi-live-compact/actions/runs/52182383095) Ubuntu/Windows Node 24 两组全绿，含 Ubuntu Billion、离线 Pi 矩阵及 pack 29 文件 |
 | P1 | 265 迁移 + 差分 + 属性 + 边界测试全绿；golden 差分 0；无新增依赖；pack 清单符合预期 | todo | - |
 | P2 | 存储 v4 全部集成/崩溃/并发/双读通过；decide 差分 0；B-1..B-6 单独断言；基准 ≥98%；auto 翻转 | todo | - |
 | P3 | `/why` 覆盖任意 skip；仿真门禁连续 10 次全绿且耗时 p95 ≤ 基线 +10%；影子数据接入报告 | todo | - |
@@ -82,6 +82,10 @@
 > 例：`[P1-2a] 2026-12-28 | §4.11 plan.mjs:333 | 实际 env 名为 X，文档写 Y | 按源码 X 实现，请确认 | 待确认`
 
 - [P0-2] 2026-12-28 | §4.7 `docs/refactor-plan.md:709` | 方案称 `[Live Compact ingress preview: …]` 为「首行文案」。`src/penro-ingress.js:133-136,154-155` 按正文、`[shadow:ingress:<id>]`、预览提示的顺序返回。`test/fixtures/golden/l1-archive/returns.json:8` 中提示位于第 5 行（末行）。 | 建议 P0-2 按现有末行位置和原文冻结契约，保留正文与两个标记的顺序，方案、源码和夹具均不改。 | 2026-12-28 用户确认「批准，按现有末行位置记录」
+
+- [P0-5] 2026-12-28 | §5.1 `docs/refactor-plan.md:828-829,835-836` | [CI 52181800973](https://github.com/shenshuoyaoyouguang/pi-live-compact/actions/runs/52181800973) Ubuntu Node 22/24 的 `l2-small-cut`、`l2-cache-rewrite` 均未通过 `test/golden.test.mjs:19`。`test/support/golden-host.mjs:51-60,87,101,169,175` 在运行后才替换临时目录前缀，`src/shadow.mjs:333-336,439-440` 生成绝对路径，`src/plan.mjs:218,229-232` 将转义后的路径写进卡片并计费，`src/extension.js:81-91` 汇总重写成本。Ubuntu 使用 `/`，每卡 333、净省 3334；`test/fixtures/golden/l2-small-cut/returns.json:13,25,47-49,63,77` 与 `test/fixtures/golden/l2-cache-rewrite/returns.json:20-22` 冻结 Windows 路径与每卡 344、净省 3312。 | 建议特批 P0-5 仅额外修改 `test/support/golden-host.mjs`，在回放前固定隔离备份路径的转义后计费长度，校验平台原生路径后仅统一临时路径分隔符，保持 token 实测值、断言、夹具、旧源码和方案不变，重跑本地及五轴 CI。 | 2026-12-28 用户确认「批准，仅修复回放器的临时路径处理」。按下条指示调整 CI 验收范围。
+
+- [P0-5] 2026-12-28 | §5.1 `docs/refactor-plan.md:828,835` | 原 `.github/workflows/ci.yml:15-25,32-34` 为 Ubuntu/Windows × Node 22/24 和 macOS Intel × Node 22，Billion 仅非 Windows Node 22。 | 按用户要求仅保留 Ubuntu 和 Windows 的 Node 24（原矩阵最高版本），Billion 改在 Ubuntu Node 24 执行，Pi 版本矩阵不变。 | 2026-12-28 用户指定「linux和windows两个平台足以」「我希望保留最新版本即可 node22可以清理」
 
 ## 已批准偏差（仅人工确认后由人工或按指示填写）
 
