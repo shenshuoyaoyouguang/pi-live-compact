@@ -23,7 +23,7 @@
 | 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
 |---|---|---|---|---|---|---|
 | P0-1 | §5.1-2 | golden transcripts：8 主场景 + 2 现状基线夹具 + 离线回放器 | done | `fb99943` | golden 10/10；`npm test` 275 pass（Node v22.23.4） | - |
-| P0-2 | §5.1-3 | 行为契约冻结文档 `docs/behavior-contract.md` | todo | - | - | - |
+| P0-2 | §5.1-3 | 行为契约冻结文档 `docs/behavior-contract.md` | done | `92c5285` | §4.7 与 §8 六项逐条核对，24 种日志事件；`npm test` 275 pass（含 golden 10/10，Node v24.24.0） | §4.7 预览按现有末行记录，已获批准 |
 | P0-3 | §5.1-4 | 265 测试可迁移性盘点 `docs/test-migration-inventory.md` | todo | - | - | - |
 | P0-4 | §5.1-5 | 基准基线记录 `docs/refactor-baseline.md` + replay 统计 | todo | - | - | - |
 | P0-5 | §5.1-1 | 真实宿主 CI 门禁加固（固定版本矩阵、缓存、golden、pack dry-run） | todo | - | - | - |
@@ -81,7 +81,7 @@
 >
 > 例：`[P1-2a] 2026-12-28 | §4.11 plan.mjs:333 | 实际 env 名为 X，文档写 Y | 按源码 X 实现，请确认 | 待确认`
 
-- （暂无）
+- [P0-2] 2026-12-28 | §4.7 `docs/refactor-plan.md:709` | 方案称 `[Live Compact ingress preview: …]` 为「首行文案」。`src/penro-ingress.js:133-136,154-155` 按正文、`[shadow:ingress:<id>]`、预览提示的顺序返回。`test/fixtures/golden/l1-archive/returns.json:8` 中提示位于第 5 行（末行）。 | 建议 P0-2 按现有末行位置和原文冻结契约，保留正文与两个标记的顺序，方案、源码和夹具均不改。 | 2026-12-28 用户确认「批准，按现有末行位置记录」
 
 ## 已批准偏差（仅人工确认后由人工或按指示填写）
 
