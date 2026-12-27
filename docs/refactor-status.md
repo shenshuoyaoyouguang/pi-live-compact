@@ -33,8 +33,8 @@
 | 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
 |---|---|---|---|---|---|---|
 | P1-1 | §5.2-1 | `src/{core,adapters,app}` 骨架 + `core/protocol.js` + `core/ports/*` + `test/boundaries.test.mjs` | done | `1ecc255` | 边界 2/2、19 种事件、3 类工厂与三项 LIMITS 校验通过；`npm test` 277 pass（Node v24.24.0） | 已批准按源码区分单条读回、累计扫描与单条硬上限 |
-| P1-2a | §5.2-2 | `plan.mjs` → `core/model/tokens.js`、`core/planner/cards.js`、`core/planner/l2.js`；`extension.js` messageTokens/batchCost → `core/model/message-tokens.js`；env → `app/config.js` | todo | - | - | - |
-| P1-2b | §5.2-2 | 归档/估算/消息/清单：`penro-ids`、`penro-structure-view`、`penro-read-targets`、`penro-directory`、`penro-estimators`、`penro-route`、`penro-fold` 清单纯函数、`extension.js` `itemsFromProjection` | todo | - | - | - |
+| P1-2a | §5.2-2 | `plan.mjs` → `core/model/tokens.js`、`core/planner/cards.js`、`core/planner/l2.js`；`extension.js` messageTokens/batchCost → `core/model/message-tokens.js`；env → `app/config.js` | done | `ae779bf` | 独立目录边界 2/2、`npm test` 284 pass；差分 1,331 组 Unicode、72 组卡片、288 组 L2 一致 | 已批准按实际来源提取预报价、补注入类型并提前放入消息共用定义 |
+| P1-2b | §5.2-2 | 归档/估算/消息/清单：`penro-ids`、`penro-structure-view`、`penro-read-targets`、`penro-directory`、`penro-estimators`、`penro-route`、`penro-fold` 清单纯函数、`extension.js` `itemsFromProjection` | doing | - | 已按确认范围恢复搬移 | 已批准，见偏差申请 |
 | P1-2c | §5.2-2 | 策略域：`penro-policy`、`penro-presets`、`penro-rates`、`penro-fold` 其余纯函数 → `core/policy/{decide,pricing,fold-plan,notice}.js`；`resolvePreset` env 上移 `app/config.js` | todo | - | - | - |
 | P1-2d | §5.2-2 | 规划/守卫/召回纯渲染：`penro-ingress` → `core/planner/l1.js`；`pi-compaction` → `core/planner/compact-guard.js`；`recall.mjs` 纯渲染 → `core/archive/readable.js` | todo | - | - | - |
 | P1-3 | §5.2-3 | `PenroSessionController` → `SessionSnapshot` + `core/policy/reducer.js`（§4.3 全字段、§4.3.2 事件表） | todo | - | - | - |
@@ -88,6 +88,10 @@
 - [P0-5] 2026-12-28 | §5.1 `docs/refactor-plan.md:828,835` | 原 `.github/workflows/ci.yml:15-25,32-34` 为 Ubuntu/Windows × Node 22/24 和 macOS Intel × Node 22，Billion 仅非 Windows Node 22。 | 按用户要求仅保留 Ubuntu 和 Windows 的 Node 24（原矩阵最高版本），Billion 改在 Ubuntu Node 24 执行，Pi 版本矩阵不变。 | 2026-12-28 用户指定「linux和windows两个平台足以」「我希望保留最新版本即可 node22可以清理」
 
 - [P1-1] 2026-12-28 | §4.11 `docs/refactor-plan.md:811`、`docs/refactor-prompts.md:138` | 方案将 `src/recall.mjs:12` 列为 8 MiB 的 `RECALL_MAX_BYTES`，实为 64 MiB 的 `RECALL_SCAN_MAX_BYTES`，`src/recall.mjs:199,205,219` 用于跨记录累计扫描。`src/shadow.mjs:10,174` 与 `src/penro-fold.js:7,171` 使用 8 MiB 的单条读回与折叠限制。提示词另要求 64 MiB 单条硬上限。 | 建议 `LIMITS` 分列单条读回 8 MiB、累计扫描 64 MiB、单条硬上限 64 MiB 三个独立常量。保留旧源码和行为，P1 不启用新的单条硬上限。 | 2026-12-28 用户确认「批准，按源码区分三个独立常量」
+
+- [P1-2a] 2026-12-28 | §4.1、§4.11 `docs/refactor-plan.md:149,172-173,799,811`、`docs/refactor-prompts.md:156-161,181` | `src/plan.mjs:320-363` 仅有 `selectCuts`，预报价实际在 `src/extension.js:132-141`。`src/plan.mjs:1-2,168-173,223` 还需 `isAbsolute/resolve/relative/sep`，`src/core/protocol.js:130-131` 未列出。`src/plan.mjs:155-166,263,276,289,313,328-329` 依赖 P1-2b 的 `textOf/isCard`。 | 建议按原顺序抽取预报价为 `planCuts`，不提前 B-2 或可选备份预渲染。保留 `src/plan.mjs:68-83,326,333-341` 的 `cutSettings` 与 `explicitKeep` 显式参数语义。额外允许在 `src/core/protocol.js` 补注入的路径操作（含 P1-2b 所需 POSIX 操作）与字节计数类型，在 `src/core/model/messages.js` 提前仅放 `CARD_MARK/CARD_HEADER/textOf/isCard`，投影留 P1-2b。 | 2026-12-28 用户确认「批准 P1-2a 按实际来源和依赖搬移」
+
+- [P1-2b] 2026-12-28 | §4.1、§4.11 `docs/refactor-plan.md:154,163,170,800,803-807`、`docs/refactor-prompts.md:178-181,184,198` | `protectedReason` 在 `src/extension.js:287-291`，`src/penro-route.js:25,93` 仅提供另外两个守卫。`inventoryContext/safeFoldGroups` 定义在 `src/penro-policy.js:111-186`，`src/penro-fold.js:6` 仅导入。`src/penro-estimators.js:10,52,76-100` 的 19 个字段依赖 `src/penro-presets.js:4,16-20`。`src/penro-read-targets.js:3,43,73,215,237,242-264` 无 fs 探测，有路径操作及 `files` 分支和写入。`src/penro-fold.js:277`、`src/penro-structure-view.js:57,67` 需字节计数。 | 建议按实际来源搬到原定目标，注入守卫依赖、路径和字节计数。外部传入是否收集文件，纯函数用局部 Set 返回目标与文件，适配器负责外部收集。额外允许在 `src/core/policy/pricing.js` 提前仅放 `DEFAULT_ACTIVE_WORK_HYSTERESIS` 与纯 `resolvePreset(value = "latest")`，其余留 P1-2c。 | 2026-12-28 用户确认「批准 P1-2b 按上述范围搬移」
 
 ## 已批准偏差（仅人工确认后由人工或按指示填写）
 
