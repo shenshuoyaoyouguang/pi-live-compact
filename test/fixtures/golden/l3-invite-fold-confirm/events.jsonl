@@ -1,0 +1,8 @@
+{"op":"callback","name":"session_start","event":{"reason":"new"}}
+{"op":"callback","name":"context","event":{"messages":{"$projectionMessages":true}}}
+{"op":"host_append_tool_call","sourceId":"tool","callId":"tool","toolName":"live_compact_context","args":{"action":"fold","changes":[{"start_id":"ritem0","text":"Completed prior work."}]}}
+{"op":"tool_execute","name":"live_compact_context","callId":"tool","args":{"action":"fold","changes":[{"start_id":"ritem0","text":"Completed prior work."}]}}
+{"op":"host_append_tool_result","sourceId":"restool","callId":"tool","toolName":"live_compact_context"}
+{"op":"callback","name":"turn_end","event":{"outcome":"completed","turnIndex":1,"messageEntryId":"tool","message":{"$entryMessage":"tool"},"entries":[],"toolResultEntryIds":["restool"],"toolResults":{"$entryMessages":["restool"]},"context":{"contextEntries":{"$projectionEntries":true}}}}
+{"op":"host_apply_context_edits"}
+{"op":"callback","name":"turn_end","event":{"outcome":"completed","turnIndex":2,"messageEntryId":"confirm","message":{"role":"assistant","content":[],"stopReason":"toolUse"},"entries":[],"toolResultEntryIds":[],"toolResults":[],"context":{"contextEntries":{"$projectionEntries":true}}}}

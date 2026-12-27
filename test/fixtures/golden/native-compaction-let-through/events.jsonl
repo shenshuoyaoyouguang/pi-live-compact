@@ -1,0 +1,4 @@
+{"op":"callback","name":"session_start","event":{"reason":"new"}}
+{"op":"callback","name":"session_before_compact","event":{"reason":"threshold","branchEntries":[{"message":{"role":"user","content":"native-user"}},{"message":{"role":"assistant","content":[{"type":"text","text":"A completed answer."}],"stopReason":"stop"}}]}}
+{"op":"callback","name":"session_compact","event":{"reason":"threshold","willRetry":false}}
+{"op":"callback","name":"turn_end","event":{"outcome":"completed","turnIndex":1,"messageEntryId":"native-assistant","message":{"$entryMessage":"native-assistant"},"entries":[],"toolResultEntryIds":[],"toolResults":[],"context":{"contextEntries":{"$projectionEntries":true}}}}

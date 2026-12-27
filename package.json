@@ -18,7 +18,8 @@
   "files": ["src", "README.md", "README.en.md", "CHANGELOG.md", "LICENSE", "NOTICE", "LICENSE-PENRO"],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:compat": "node test/compat.mjs"
+    "test:compat": "node test/compat.mjs",
+    "test:golden": "node --test test/golden.test.mjs"
   },
   "pi": {
     "extensions": ["./src/extension.js"]

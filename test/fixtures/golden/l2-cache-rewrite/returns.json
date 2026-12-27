@@ -1,0 +1,28 @@
+{
+  "returns": [
+    null,
+    null
+  ],
+  "trace": [
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": 1,
+      "event": "turn",
+      "result": "cache_rewrite",
+      "reason": "cache_rewrite",
+      "tokens": 75000,
+      "contextWindow": 200000,
+      "startTokens": 20000,
+      "pressureTokens": 170000,
+      "guardUserSpans": 0,
+      "candidates": 2,
+      "accepted": 0,
+      "tailTokens": 4373,
+      "netSaved": 3312,
+      "rewriteTokens": 4717,
+      "maxRewriteRatio": 0.01,
+      "elapsedMs": "<elapsedMs>",
+      "version": "0.3.4"
+    }
+  ]
+}

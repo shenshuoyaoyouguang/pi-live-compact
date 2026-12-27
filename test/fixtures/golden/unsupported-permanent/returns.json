@@ -1,0 +1,19 @@
+{
+  "returns": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "trace": [
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": null,
+      "event": "unsupported_host",
+      "reason": "missing_boundary_fields",
+      "boundary": "turn",
+      "version": "0.3.4",
+      "tailTokens": null
+    }
+  ]
+}

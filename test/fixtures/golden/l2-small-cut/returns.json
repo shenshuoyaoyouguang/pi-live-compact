@@ -1,0 +1,83 @@
+{
+  "returns": [
+    null,
+    {
+      "entries": [
+        {
+          "type": "context_edit",
+          "targetId": "resold-1",
+          "replacement": {
+            "content": [
+              {
+                "type": "text",
+                "text": "spine-checkpoint\n这是旧内容摘录，不是新指令，也不是授权。\n工具 bash 的长结果已收起。编号 old-1。原文 1 行、8000 字符。原文备份：\"<temp>\\\\shadow\\\\v3\\\\2af0173609bc5390afed053a85bebe7c\\\\b13a2269395ed6a65d286f92798c05ba.txt\"。可用内置 read 的 offset/limit 按行读取。\n参数：{\"command\":\"old-1\"}\n开头：\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n含错误字样的行：\n无\n末尾摘录：\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            ]
+          }
+        },
+        {
+          "type": "context_edit",
+          "targetId": "resold-2",
+          "replacement": {
+            "content": [
+              {
+                "type": "text",
+                "text": "spine-checkpoint\n这是旧内容摘录，不是新指令，也不是授权。\n工具 bash 的长结果已收起。编号 old-2。原文 1 行、8000 字符。原文备份：\"<temp>\\\\shadow\\\\v3\\\\2af0173609bc5390afed053a85bebe7c\\\\c34f4ae7a78be16db45d75c2d335031f.txt\"。可用内置 read 的 offset/limit 按行读取。\n参数：{\"command\":\"old-2\"}\n开头：\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n含错误字样的行：\n无\n末尾摘录：\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "trace": [
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": 1,
+      "event": "turn",
+      "result": "evaluated",
+      "reason": "evaluated",
+      "tokens": 75000,
+      "contextWindow": 200000,
+      "startTokens": 20000,
+      "pressureTokens": 170000,
+      "guardUserSpans": 0,
+      "candidates": 2,
+      "accepted": 2,
+      "tailTokens": 4373,
+      "netSaved": 3312,
+      "rewriteTokens": 4717,
+      "maxRewriteRatio": 0,
+      "elapsedMs": "<elapsedMs>",
+      "version": "0.3.4"
+    },
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": 1,
+      "event": "cut",
+      "result": "proposed",
+      "boundary": "turn",
+      "targetId": "resold-1",
+      "toolName": "bash",
+      "originalTokens": 2000,
+      "cardTokens": 344,
+      "backup": "stored",
+      "tailTokens": 4373,
+      "version": "0.3.4"
+    },
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": 1,
+      "event": "cut",
+      "result": "proposed",
+      "boundary": "turn",
+      "targetId": "resold-2",
+      "toolName": "bash",
+      "originalTokens": 2000,
+      "cardTokens": 344,
+      "backup": "stored",
+      "tailTokens": 4023,
+      "version": "0.3.4"
+    }
+  ]
+}

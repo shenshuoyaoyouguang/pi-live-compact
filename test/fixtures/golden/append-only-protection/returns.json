@@ -1,0 +1,17 @@
+{
+  "returns": [
+    null,
+    null,
+    null
+  ],
+  "trace": [
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": 1,
+      "event": "append_only",
+      "reason": "protected-replay",
+      "version": "0.3.4",
+      "tailTokens": null
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "piVersion": "1.11.0",
+  "model": {
+    "id": "glm-5.3-flash",
+    "provider": "openai",
+    "api": "openai-completions",
+    "contextWindow": 200000
+  },
+  "usage": {
+    "tokens": 75000,
+    "contextWindow": 200000
+  },
+  "session": {
+    "id": "golden-native-compaction-let-through",
+    "probe": "isPersisted",
+    "persisted": true
+  },
+  "env": {
+    "PI_LIVE_COMPACT_START": "20000",
+    "PI_LIVE_COMPACT_GUARD_USER_SPANS": "0"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "entries": [
+    {
+      "sourceEntry": {
+        "id": "old"
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "old"
+        }
+      ]
+    },
+    {
+      "sourceEntry": {
+        "id": "old-1"
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "old-1",
+              "name": "bash",
+              "arguments": {},
+              "thoughtSignature": "opaque-fixture"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sourceEntry": {
+        "id": "current-1"
+      },
+      "messages": [
+        {
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "content": [
+            {
+              "type": "toolCall",
+              "id": "current-1",
+              "name": "bash",
+              "arguments": {
+                "command": "current-1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sourceEntry": {
+        "id": "rescurrent-1"
+      },
+      "messages": [
+        {
+          "role": "toolResult",
+          "toolCallId": "current-1",
+          "toolName": "bash",
+          "content": [
+            {
+              "type": "text",
+              "text": "short"
+            }
+          ],
+          "isError": false
+        }
+      ]
+    }
+  ]
+}

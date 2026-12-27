@@ -1,0 +1,22 @@
+{
+  "piVersion": "1.11.0",
+  "model": {
+    "id": "claude-test",
+    "provider": "anthropic",
+    "api": "anthropic-messages",
+    "contextWindow": 200000
+  },
+  "usage": {
+    "tokens": 75000,
+    "contextWindow": 200000
+  },
+  "session": {
+    "id": "golden-append-only-protection",
+    "probe": "isPersisted",
+    "persisted": true
+  },
+  "env": {
+    "PI_LIVE_COMPACT_START": "20000",
+    "PI_LIVE_COMPACT_GUARD_USER_SPANS": "0"
+  }
+}

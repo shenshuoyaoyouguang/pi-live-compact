@@ -1,0 +1,18 @@
+{
+  "returns": [
+    null,
+    null,
+    null
+  ],
+  "trace": [
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": null,
+      "event": "ownership",
+      "owner": "billion",
+      "reason": "explicit",
+      "version": "0.3.4",
+      "tailTokens": null
+    }
+  ]
+}

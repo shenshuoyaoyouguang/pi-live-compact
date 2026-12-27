@@ -1,0 +1,36 @@
+{
+  "returns": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "trace": [
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": null,
+      "event": "compact",
+      "reason": "threshold",
+      "willRetry": false,
+      "version": "0.3.4",
+      "tailTokens": null
+    },
+    {
+      "timestamp": "<timestamp>",
+      "turnIndex": 1,
+      "event": "turn",
+      "result": "after_compact",
+      "reason": "after_compact",
+      "tokens": 75000,
+      "contextWindow": 200000,
+      "startTokens": 20000,
+      "pressureTokens": null,
+      "guardUserSpans": null,
+      "candidates": 0,
+      "accepted": 0,
+      "tailTokens": null,
+      "elapsedMs": "<elapsedMs>",
+      "version": "0.3.4"
+    }
+  ]
+}

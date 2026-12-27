@@ -1,0 +1,3 @@
+{"op":"callback","name":"session_start","event":{"reason":"new"}}
+{"op":"callback","name":"context","event":{"messages":{"$projectionMessages":true}}}
+{"op":"callback","name":"turn_end","event":{"outcome":"completed","turnIndex":1,"messageEntryId":"current-1","message":{"$entryMessage":"current-1"},"entries":[],"toolResultEntryIds":["rescurrent-1"],"toolResults":{"$entryMessages":["rescurrent-1"]},"context":{"contextEntries":{"$projectionEntries":true}}}}
