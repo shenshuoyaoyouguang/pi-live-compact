@@ -38,7 +38,7 @@
 | P1-2c | §5.2-2 | 策略域：`penro-policy`、`penro-presets`、`penro-rates`、`penro-fold` 其余纯函数 → `core/policy/{decide,pricing,fold-plan,notice}.js`；`resolvePreset` env 上移 `app/config.js` | done | `bae9ae8` | `decide` 387 行逐行一致；策略/折叠新增 7/7、边界 2/2、独立目录 `npm test` 301 pass | - |
 | P1-2d | §5.2-2 | 规划/守卫/召回纯渲染：`penro-ingress` → `core/planner/l1.js`；`pi-compaction` → `core/planner/compact-guard.js`；`recall.mjs` 纯渲染 → `core/archive/readable.js` | done | `064a883` | L1/守卫/召回新增 8/8、边界 2/2、`npm test` 309 pass，预览与既有 golden 一致 | 已批准按实际来源提取取消条件，召回纯渲染与读盘分离，预览沿用末行 |
 | P1-3 | §5.2-3 | `PenroSessionController` → `SessionSnapshot` + `core/policy/reducer.js`（§4.3 全字段、§4.3.2 事件表） | done | `8862686` | 快照 54 组、会话 3 预设 225 事件对照一致，事件表 20 行覆盖；边界 2/2、reducer 23/23、`npm test` 332 pass | 已批准按原输入、清理与编辑结算时序处理，见偏差申请 |
-| P1-4a | §5.2-4 | `StorePort` v3 包装（`adapters/store/v3.js`、`prefs.js`、`adapters/trace/jsonl.js`、`test/support/memory-store.js`） | todo | - | - | - |
+| P1-4a | §5.2-4 | `StorePort` v3 包装（`adapters/store/v3.js`、`prefs.js`、`adapters/trace/jsonl.js`、`test/support/memory-store.js`） | done | `b06c885` | 边界 2/2、存储对照 7/7、召回及 onRead 对照 112 组、`npm test` 339 pass；未实现 v4 | 已批准同步 StorePort 类型、提前搬 v3/v2 查询并注入渲染 |
 | P1-4b | §5.2-4 | Pi 适配器与装配拆分（`adapters/pi/*`、`app/{engine,compose,runtime,config}.js`、`src/index.js`、`package.json` 入口）+ `ENGINE=core\|legacy` 默认 legacy | todo | - | - | - |
 | P1-5 | §5.2-5 | 差分测试（snapshot 全字段/StoreOp/HostEffect/stats）+ 属性测试 + 265 迁移测试（core 与 legacy 双跑） | todo | - | - | - |
 | P1-6 | §5.2-6 | 默认 `ENGINE=core` + P1 阶段验收收尾（旧文件仍保留） | todo | - | - | - |
@@ -100,6 +100,10 @@
 - [P1-3] 2026-12-28 | §4.3.2 `docs/refactor-plan.md:374,387-398,406`、§4.6 `:687` | `src/extension.js:199-215,337-353,370-388,429-442` 只在新 owner 非空时清理，关闭 stageFold 直接返回，暂停和 unsupported 判断前记 usage，暂停时仍更新 unread，unsupported 只拦 boundary。`src/penro-session.js:39-52,208-228,387-409`、`src/pi-ui.js:71-90` 切换预设清 offload pending/resolved 和 proposed，保留 prepared 与边界 pending，冻结等则清边界 pending 而保留 proposed。 | 建议按上述源码时序区分边界待确认、卸载记录与存储待决。失败调用在 observe 原位置且仍有授权才拒绝一次，不重复抛错。实际 queue 错误按原文传回模型，L3 批量写入及验证按 `src/penro-fold.js:655-667` 与 `src/penro-session.js:412-457` 逐条遇错即停。 | 2026-12-28 用户确认「批准按台账这三项处理，P1 保持现有行为」
 
 - [P1-3] 2026-12-28 | §4.2、§4.3.2、§4.6 `docs/refactor-plan.md:269,273-278,392,398-399,671-677` | `src/extension.js:450-479,496-499`、`test/extension.test.mjs:215` 的 settle 也能返回 L2 编辑，`src/penro-fold.js:673-685` 删除编辑的 replacement 为 null。`src/extension.js:414-427,469-474` 下次 boundary 以同目标任意 isCard 结算 missed，`src/penro-session.js:269-283` 首次 reconcile 按完整文本计节省。`src/plan.mjs:373-377` 未显式处理 full，`src/shadow.mjs:372-375` 仅 archiveKind 才产生 full，当前 L2 无此字段。 | 建议保留 settle 与 null 删除，P1 账本仅承载原边界 pending，统计仍独立精确确认，P2 再改语义。保持 v3 真实 L2 行为，若注入 full 则按 §4.3.2 在必须备份时剔除，仅有 stored 才 prune。 | 2026-12-28 用户确认「批准按台账这三项处理，P1 保持现有行为」
+
+- [P1-4a] 2026-12-28 | §4.5.4 `docs/refactor-plan.md:549-565`、`docs/refactor-prompts.md:250,256` | P1-1 的 `src/core/ports/store.js:20-32` 用 `verify/loadPreferences/savePreferences`，缺 `collect`，`read` 缺省 undefined，`selfCheck` 只返回 ok。`src/shadow.mjs:155-181,282-329,339,395,405-436` 未命中为 undefined，逐条写入可推迟清理，按会话目录与 pin 驱逐、只记日志，没有 v4 引用和孤儿表。 | 建议额外仅修正 `src/core/ports/store.js` 类型，与 §4.5.4 方法名、结果和选项一致，保留 pin/hasSession/records、五项偏好、turnIndex/deferPrune。端口未命中转 null，底层保持原样，collect 按原清理流程计数，v3 的 syncRefs 无操作、v4 专属自检计数为零，不新增落盘行为。 | 2026-12-28 用户确认「批准同步类型并保持 v3 行为」
+
+- [P1-4a] 2026-12-28 | §4.5.4 `docs/refactor-plan.md:556-557,570-571`、`docs/refactor-prompts.md:250-257` | `find` 所需的 matcher、扫描与读取在 `src/recall.mjs:13-81,125-230`，依赖核心目标解析和纯渲染，失败时还会返回 error。方案指定 `adapters/store/search.js`，但 P1-4a 允许路径未含此文件，`test/boundaries.test.mjs:29-31` 禁止 store 直接导入 core 或旧源码。 | 建议特批提前新增 `src/adapters/store/search.js`，仅搬 v3/v2 的召回读取、扫描、匹配，构造参数注入已有 core 解析与渲染，P1-4b 由 compose 接线。保持旧错误、顺序、250 ms 超时和 64 MiB 累计上限，FTS 与 v4 留 P2。 | 2026-12-28 用户确认「批准提前增加 search.js 并注入渲染」
 
 ## 已批准偏差（仅人工确认后由人工或按指示填写）
 
