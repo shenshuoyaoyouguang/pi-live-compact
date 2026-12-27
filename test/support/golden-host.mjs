@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
   existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve, sep, win32 } from "node:path";
 import { tmpdir } from "node:os";
 import piLiveCompact from "../../src/extension.js";
 
@@ -48,6 +48,22 @@ function applyEdits(entries, result) {
   }
 }
 
+// The original Windows recording priced a 62-character JSON-escaped root
+// and four escaped separators in the suffix \shadow\v3\<session>\<key>.txt.
+// Match that input width before the extension renders and prices the cards.
+function replayRoot() {
+  const width = 62 + (sep === "/" ? 4 : 0);
+  const fallback = sep === "/" ? "/tmp" : process.env.SystemRoot && join(process.env.SystemRoot, "Temp");
+  for (const parent of [resolve(tmpdir()), fallback].filter(Boolean)) {
+    const sample = join(parent, "XXXXXX"); // mkdtemp adds six ASCII characters
+    const padding = width - (JSON.stringify(sample).length - 2);
+    if (padding < 1 || /[^\x20-\x7e]/.test(sample)) continue;
+    const prefix = "pi-lc-golden-".padEnd(padding, "-").slice(0, padding);
+    return mkdtempSync(join(parent, prefix));
+  }
+  throw new Error("Golden replay requires a short ASCII temporary directory");
+}
+
 function normalize(value, root) {
   if (value === undefined) return null;
   const rootSlash = root.replaceAll("\\", "/");
@@ -56,6 +72,13 @@ function normalize(value, root) {
     if (key === "timestamp" && (typeof item === "number" || typeof item === "string")) return "<timestamp>";
     if (key === "elapsedMs" && typeof item === "number") return "<elapsedMs>";
     if (typeof item !== "string") return item;
+    // Verify the native path and its exact JSON escaping before translating
+    // only the temporary backup path to the recorded separator convention.
+    if (key === "text") item = item.replace(/原文备份：("(?:[^"\\]|\\.)*")/, (_, encoded) => {
+      const [session, file] = JSON.parse(encoded).split(sep).slice(-2);
+      assert.equal(encoded, JSON.stringify(join(root, "shadow", "v3", session, file)));
+      return "原文备份：" + JSON.stringify(win32.join("<temp>", "shadow", "v3", session, file));
+    });
     return item.replaceAll(root, "<temp>").replaceAll(rootSlash, "<temp>").replaceAll(rootEscaped, "<temp>")
       .replace(/fold:[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/gi, "fold:<uuid>");
   });
@@ -84,7 +107,7 @@ export async function replayTranscript(directory) {
   const projection = JSON.parse(readFileSync(join(directory, "projection.json"), "utf8"));
   const events = readFileSync(join(directory, "events.jsonl"), "utf8").trim().split(/\r?\n/)
     .filter(Boolean).map(line => JSON.parse(line));
-  const root = mkdtempSync(join(tmpdir(), "pi-lc-golden-"));
+  const root = replayRoot();
   const originalEnv = new Map(Object.entries(process.env).filter(([key]) => isScopedEnv(key)));
   const handlers = new Map();
   const tools = new Map();

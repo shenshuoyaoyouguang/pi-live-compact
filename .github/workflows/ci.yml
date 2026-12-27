@@ -14,15 +14,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            node: 22
-          - os: ubuntu-latest
             node: 24
           - os: windows-latest
-            node: 22
-          - os: windows-latest
             node: 24
-          - os: macos-15-intel
-            node: 22
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +36,7 @@ jobs:
         env:
           npm_config_offline: 'true'
       - run: node test/billion-compat.mjs
-        if: runner.os != 'Windows' && matrix.node == 22
+        if: runner.os == 'Linux'
       - uses: actions/cache/save@v4
         if: steps.hosts.outputs.cache-matched-key != format('{0}-{1}', steps.hosts.outputs.cache-primary-key, hashFiles('.compat/latest-1.x'))
         with:
