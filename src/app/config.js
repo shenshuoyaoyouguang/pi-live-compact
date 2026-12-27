@@ -1,4 +1,5 @@
 import { URGENT_TOKENS } from "../core/planner/l2.js";
+import { resolvePreset } from "../core/policy/pricing.js";
 
 export const CHUNK_MIN = 1000;
 export const KEEP_ROUNDS = 3;
@@ -87,4 +88,8 @@ export function resolveL2Config(env = process.env, { totalTokens = 0, contextWin
     settings: Object.freeze(cutSettings(env)),
     keepRoundsConfigured: Boolean(String(env.PI_LIVE_COMPACT_KEEP_ROUNDS ?? "").trim()),
   });
+}
+
+export function resolvePresetFromEnv(env = process.env) {
+  return resolvePreset(env.PI_LIVE_COMPACT_PRESET?.trim() || env.PENRO_PRESET?.trim() || "latest");
 }
