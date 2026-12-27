@@ -34,7 +34,7 @@
 |---|---|---|---|---|---|---|
 | P1-1 | §5.2-1 | `src/{core,adapters,app}` 骨架 + `core/protocol.js` + `core/ports/*` + `test/boundaries.test.mjs` | done | `1ecc255` | 边界 2/2、19 种事件、3 类工厂与三项 LIMITS 校验通过；`npm test` 277 pass（Node v24.24.0） | 已批准按源码区分单条读回、累计扫描与单条硬上限 |
 | P1-2a | §5.2-2 | `plan.mjs` → `core/model/tokens.js`、`core/planner/cards.js`、`core/planner/l2.js`；`extension.js` messageTokens/batchCost → `core/model/message-tokens.js`；env → `app/config.js` | done | `ae779bf` | 独立目录边界 2/2、`npm test` 284 pass；差分 1,331 组 Unicode、72 组卡片、288 组 L2 一致 | 已批准按实际来源提取预报价、补注入类型并提前放入消息共用定义 |
-| P1-2b | §5.2-2 | 归档/估算/消息/清单：`penro-ids`、`penro-structure-view`、`penro-read-targets`、`penro-directory`、`penro-estimators`、`penro-route`、`penro-fold` 清单纯函数、`extension.js` `itemsFromProjection` | doing | - | 已按确认范围恢复搬移 | 已批准，见偏差申请 |
+| P1-2b | §5.2-2 | 归档/估算/消息/清单：`penro-ids`、`penro-structure-view`、`penro-read-targets`、`penro-directory`、`penro-estimators`、`penro-route`、`penro-fold` 清单纯函数、`extension.js` `itemsFromProjection` | done | `14d49f8` | 归档/清单 10/10、边界 2/2、`npm test` 294 pass；已核对 19 个估算字段和文件收集结果 | 已批准按实际来源搬移守卫与清单，提前提供两项估算依赖并返回文件集合 |
 | P1-2c | §5.2-2 | 策略域：`penro-policy`、`penro-presets`、`penro-rates`、`penro-fold` 其余纯函数 → `core/policy/{decide,pricing,fold-plan,notice}.js`；`resolvePreset` env 上移 `app/config.js` | todo | - | - | - |
 | P1-2d | §5.2-2 | 规划/守卫/召回纯渲染：`penro-ingress` → `core/planner/l1.js`；`pi-compaction` → `core/planner/compact-guard.js`；`recall.mjs` 纯渲染 → `core/archive/readable.js` | todo | - | - | - |
 | P1-3 | §5.2-3 | `PenroSessionController` → `SessionSnapshot` + `core/policy/reducer.js`（§4.3 全字段、§4.3.2 事件表） | todo | - | - | - |
