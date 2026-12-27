@@ -25,7 +25,7 @@
 | P0-1 | §5.1-2 | golden transcripts：8 主场景 + 2 现状基线夹具 + 离线回放器 | done | `fb99943` | golden 10/10；`npm test` 275 pass（Node v22.23.4） | - |
 | P0-2 | §5.1-3 | 行为契约冻结文档 `docs/behavior-contract.md` | done | `92c5285` | §4.7 与 §8 六项逐条核对，24 种日志事件；`npm test` 275 pass（含 golden 10/10，Node v24.24.0） | §4.7 预览按现有末行记录，已获批准 |
 | P0-3 | §5.1-4 | 265 测试可迁移性盘点 `docs/test-migration-inventory.md` | done | `023f30b` | A 56 + B 122 + C 87 = 265，逐项对照测试名与行号，C 全部保留；`npm test` 275 pass（含 golden 10/10，Node v24.24.0） | - |
-| P0-4 | §5.1-5 | 基准基线记录 `docs/refactor-baseline.md` + replay 统计 | todo | - | - | - |
+| P0-4 | §5.1-5 | 基准基线记录 `docs/refactor-baseline.md` + replay 统计 | done | `5870031` | 29 份历史资料；`node test/replay-stats.mjs` 10/10，已计 54,061 token，L2 提议/推迟/确认 1/1/0，L3 确认 1；`npm test` 275 pass（Node v24.24.0） | - |
 | P0-5 | §5.1-1 | 真实宿主 CI 门禁加固（固定版本矩阵、缓存、golden、pack dry-run） | todo | - | - | - |
 
 ## P1 抽核心、换装配（行为零变化）
