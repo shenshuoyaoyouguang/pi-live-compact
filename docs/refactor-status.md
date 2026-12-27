@@ -32,7 +32,7 @@
 
 | 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
 |---|---|---|---|---|---|---|
-| P1-1 | §5.2-1 | `src/{core,adapters,app}` 骨架 + `core/protocol.js` + `core/ports/*` + `test/boundaries.test.mjs` | todo | - | - | - |
+| P1-1 | §5.2-1 | `src/{core,adapters,app}` 骨架 + `core/protocol.js` + `core/ports/*` + `test/boundaries.test.mjs` | done | `1ecc255` | 边界 2/2、19 种事件、3 类工厂与三项 LIMITS 校验通过；`npm test` 277 pass（Node v24.24.0） | 已批准按源码区分单条读回、累计扫描与单条硬上限 |
 | P1-2a | §5.2-2 | `plan.mjs` → `core/model/tokens.js`、`core/planner/cards.js`、`core/planner/l2.js`；`extension.js` messageTokens/batchCost → `core/model/message-tokens.js`；env → `app/config.js` | todo | - | - | - |
 | P1-2b | §5.2-2 | 归档/估算/消息/清单：`penro-ids`、`penro-structure-view`、`penro-read-targets`、`penro-directory`、`penro-estimators`、`penro-route`、`penro-fold` 清单纯函数、`extension.js` `itemsFromProjection` | todo | - | - | - |
 | P1-2c | §5.2-2 | 策略域：`penro-policy`、`penro-presets`、`penro-rates`、`penro-fold` 其余纯函数 → `core/policy/{decide,pricing,fold-plan,notice}.js`；`resolvePreset` env 上移 `app/config.js` | todo | - | - | - |
@@ -86,6 +86,8 @@
 - [P0-5] 2026-12-28 | §5.1 `docs/refactor-plan.md:828-829,835-836` | [CI 52181800973](https://github.com/shenshuoyaoyouguang/pi-live-compact/actions/runs/52181800973) Ubuntu Node 22/24 的 `l2-small-cut`、`l2-cache-rewrite` 均未通过 `test/golden.test.mjs:19`。`test/support/golden-host.mjs:51-60,87,101,169,175` 在运行后才替换临时目录前缀，`src/shadow.mjs:333-336,439-440` 生成绝对路径，`src/plan.mjs:218,229-232` 将转义后的路径写进卡片并计费，`src/extension.js:81-91` 汇总重写成本。Ubuntu 使用 `/`，每卡 333、净省 3334；`test/fixtures/golden/l2-small-cut/returns.json:13,25,47-49,63,77` 与 `test/fixtures/golden/l2-cache-rewrite/returns.json:20-22` 冻结 Windows 路径与每卡 344、净省 3312。 | 建议特批 P0-5 仅额外修改 `test/support/golden-host.mjs`，在回放前固定隔离备份路径的转义后计费长度，校验平台原生路径后仅统一临时路径分隔符，保持 token 实测值、断言、夹具、旧源码和方案不变，重跑本地及五轴 CI。 | 2026-12-28 用户确认「批准，仅修复回放器的临时路径处理」。按下条指示调整 CI 验收范围。
 
 - [P0-5] 2026-12-28 | §5.1 `docs/refactor-plan.md:828,835` | 原 `.github/workflows/ci.yml:15-25,32-34` 为 Ubuntu/Windows × Node 22/24 和 macOS Intel × Node 22，Billion 仅非 Windows Node 22。 | 按用户要求仅保留 Ubuntu 和 Windows 的 Node 24（原矩阵最高版本），Billion 改在 Ubuntu Node 24 执行，Pi 版本矩阵不变。 | 2026-12-28 用户指定「linux和windows两个平台足以」「我希望保留最新版本即可 node22可以清理」
+
+- [P1-1] 2026-12-28 | §4.11 `docs/refactor-plan.md:811`、`docs/refactor-prompts.md:138` | 方案将 `src/recall.mjs:12` 列为 8 MiB 的 `RECALL_MAX_BYTES`，实为 64 MiB 的 `RECALL_SCAN_MAX_BYTES`，`src/recall.mjs:199,205,219` 用于跨记录累计扫描。`src/shadow.mjs:10,174` 与 `src/penro-fold.js:7,171` 使用 8 MiB 的单条读回与折叠限制。提示词另要求 64 MiB 单条硬上限。 | 建议 `LIMITS` 分列单条读回 8 MiB、累计扫描 64 MiB、单条硬上限 64 MiB 三个独立常量。保留旧源码和行为，P1 不启用新的单条硬上限。 | 2026-12-28 用户确认「批准，按源码区分三个独立常量」
 
 ## 已批准偏差（仅人工确认后由人工或按指示填写）
 
