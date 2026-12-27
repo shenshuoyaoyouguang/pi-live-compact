@@ -1,6 +1,9 @@
 // Derived from Penro Loop v1.2.0 by Xiangjin Xie (muzhi-xie/penro-loop).
 // Apache-2.0, see NOTICE and LICENSE-PENRO. Adapted to Pi messages and Shadow.
 import { estimateTokens as tokens } from "../model/tokens.js";
+import { temporaryOutputPath } from "../planner/cards.js";
+
+const MAX_TEXT = 20000;
 const lex = /"(?:\\[\s\S]|[^"\\])*"|[{}\[\],:]|[^\s{}\[\],:"]+/g;
 function pretty(text) {
   if (!/^\s*[\[{]/.test(text)) return text;
@@ -105,4 +108,57 @@ export function recoverBody(view) {
   const gaps = new Map(JSON.parse(marker[1]));
   const terms = lines.slice(1).join('\n').match(lex) ?? [];
   return terms.map((term, index) => (gaps.get(index) ?? '') + term).join('') + (gaps.get(terms.length) ?? '');
+}
+
+function positiveInteger(value, fallback) {
+  return Number.isSafeInteger(value) && value > 0 ? value : fallback;
+}
+
+export function recordInfo(record, ctx) {
+  const fullOutputPath = temporaryOutputPath(record.fullOutputPath, ctx);
+  return {
+    toolCallId: record.toolCallId,
+    toolName: record.toolName,
+    lines: record.lines,
+    bytes: record.bytes,
+    ...(fullOutputPath ? { fullOutputPath } : {}),
+  };
+}
+
+export function excerpt(record, offset, limit, charOffset = 1, ctx) {
+  const lines = record.text.split("\n");
+  const start = positiveInteger(offset, 1) - 1;
+  const end = Math.min(start + positiveInteger(limit, lines.length), lines.length);
+  const selected = lines.slice(start, end).join("\n");
+  const from = charOffset - 1;
+  if (!Number.isSafeInteger(charOffset) || from < 0 || from > selected.length
+    || (from > 0 && /[\uDC00-\uDFFF]/.test(selected.charAt(from)) && /[\uD800-\uDBFF]/.test(selected.charAt(from - 1)))) {
+    return { error: "字符位置无效，请使用上次返回的 nextCharOffset。" };
+  }
+  let text = selected.slice(from, from + MAX_TEXT);
+  if (from + text.length < selected.length && /[\uD800-\uDBFF]$/.test(text)) text = text.slice(0, -1);
+  return {
+    ...recordInfo(record, ctx), text, offset: start + 1, linesReturned: start < end ? text.split("\n").length : 0,
+    truncated: from > 0 || from + text.length < selected.length || start > 0 || end < lines.length,
+    ...(from + text.length < selected.length ? { nextCharOffset: from + text.length + 1 } : {}),
+  };
+}
+
+// The store supplies readable v3 metadata, skipping damaged records.
+export function foldIndex(metadata, ctx) {
+  const rows = [];
+  for (const meta of metadata) {
+    if (meta?.archiveKind === "fold" && /^fold:[a-f0-9-]+$/.test(meta.targetId)) {
+      rows.push(`${meta.ts} ${meta.targetId}:catalog (${meta.bytes} bytes)`);
+    }
+  }
+  const text = rows.sort().reverse().join("\n");
+  return { toolCallId: "fold:index", text, lines: rows.length, bytes: ctx.byteLength(text) };
+}
+
+export function renderArchive(record, catalog, directory, ctx) {
+  if (record.archiveKind !== "fold") return record;
+  const pages = directory(JSON.parse(record.text), record.targetId, record.transcriptVersion === 2, ctx);
+  const text = catalog ? pages.catalog : pages.transcript;
+  return { ...record, text, lines: text.split("\n").length };
 }
