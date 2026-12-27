@@ -128,7 +128,10 @@ export const reasonCode = Object.freeze(/** @type {const} */ ({
 /** @typedef {object} ReducerContext
  * @property {Readonly<object>} config
  * @property {{ shadowPath:string, vaultDir:string, archivePathFor:(targetId:string)=>string,
- *   tmpDir:string, basename:(path:string)=>string }} paths
+ *   tmpDir:string, basename:(path:string)=>string, isAbsolute:(path:string)=>boolean,
+ *   resolve:(path:string)=>string, relative:(from:string,to:string)=>string, sep:string,
+ *   posix:{normalize:(path:string)=>string, basename:(path:string)=>string} }} paths
+ * @property {(text:string)=>number} byteLength
  * @property {Readonly<object>} budget
  * @property {Ids} ids
  * @property {HashFn} hash
