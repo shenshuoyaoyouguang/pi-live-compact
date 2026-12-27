@@ -48,7 +48,12 @@ export const reasonCode = Object.freeze(/** @type {const} */ ({
 
 // Host data is projected to plain values. A capability records the presence of
 // a host feature, not a reference to the host's implementation.
-/** @typedef {Record<string, boolean>} Capabilities */
+/** @typedef {'yes'|'no'|'unknown'} Observed */
+/** @typedef {{ hostVersion:string|null, projection:boolean, usage:boolean,
+ *   turnEntries:Observed, contextMessages:Observed, beforeCompactCancel:Observed,
+ *   toolResultReplace:Observed, persistProbe:boolean, contractWarnings:string[] }} Capabilities */
+/** @typedef {{ preset?:string, statusbar?:boolean, panel?:boolean, enabled?:boolean, frozen?:boolean }} Preferences */
+/** @typedef {{ model?:ModelInfo|null, hostSettings?:object, usage?:Usage|null }} DerivedInputs */
 /** @typedef {{ type:string, text?:string, thinking?:string, data?:string, mimeType?:string,
  *   id?:string, name?:string, arguments?:object, [key:string]:unknown }} Block */
 /** @typedef {{ role:string, content?:string|Block[], toolName?:string, toolCallId?:string,
@@ -77,18 +82,19 @@ export const reasonCode = Object.freeze(/** @type {const} */ ({
  *   foldOnlyAuthorized:boolean, allowedUpToId?:string, protectedTailStartId?:string, notice:string }} Decision */
 // A trace records only the effect identities and statuses. The engine measures elapsedMs.
 /** @typedef {{ event:string, turnIndex:number|null, step:number, engine:'core'|'legacy',
- *   reasonCode:ReasonCode, level:string, errorClass:string|null, decision:Decision,
+ *   reasonCode:string, level:string, errorClass:string|null, decision:Decision|null,
+ *   throw?:string, receipt?:{queued:string[],boundary:'turn_end'},
  *   effects:Array<{kind:string,status:string,id:string}>, elapsedMs:number }} DecisionTrace */
 
 /** @typedef {{ type:'session_start', sessionId:string, persisted:boolean, forked:boolean,
  *   isolated:boolean, unsafeFork:boolean, model:ModelInfo|null, hostSettings:object,
- *   prefs:{preset?:string,statusbar?:boolean,panel?:boolean}, hasShadowSession:boolean,
+ *   prefs:Preferences, hasShadowSession:boolean, owner?:string|null,
  *   capabilities:Capabilities }} SessionStartEvent */
 /** @typedef {{ type:'session_shutdown' }} SessionShutdownEvent */
 /** @typedef {{ type:'owner_changed', owner:string|null }} OwnerChangedEvent */
 /** @typedef {{ type:'model_changed', model:ModelInfo|null, hostSettings:object,
  *   usage:Usage|null }} ModelChangedEvent */
-/** @typedef {{ type:'command', cmd:string, value:string|undefined, persisted:boolean }} CommandEvent */
+/** @typedef {{ type:'command', cmd:string, value:string|undefined, persisted:boolean, presetInputs?:DerivedInputs }} CommandEvent */
 /** @typedef {{ type:'user_turn_start' }} UserTurnStartEvent */
 /** @typedef {{ type:'tool_result', toolName:string, toolCallId:string, content:Block[],
  *   details:any, isError:boolean, input:any, structuredContent:any,
@@ -103,10 +109,10 @@ export const reasonCode = Object.freeze(/** @type {const} */ ({
  *   messageEntryId:string, toolResultEntryIds:string[], toolResults:Message[],
  *   message:Message, outcome:string|null, contextEntries:Entry[],
  *   usage:Usage|null, model:ModelInfo|null, hostSettings:object,
- *   routeInfo:RouteInfo, contextWindow:number|null }} BoundaryEvent */
+ *   routeInfo:RouteInfo, contextWindow:number|null, l2Usage?:Usage|null }} BoundaryEvent */
 /** @typedef {{ type:'agent_settled', entries:Entry[]|null }} AgentSettledEvent */
 /** @typedef {{ type:'before_compact', reason:string, branchEntries:Entry[],
- *   preparation:any, settings:any, model:ModelInfo|null, usage:Usage|null,
+ *   preparation:any, settings:any, compactionSettings?:object, model:ModelInfo|null, usage:Usage|null,
  *   hostSettings:object, items:Item[], messages:Message[],
  *   guardReason:string|undefined }} BeforeCompactEvent */
 /** @typedef {{ type:'compact', reason:string, willRetry:boolean, entries:Entry[],
@@ -119,14 +125,16 @@ export const reasonCode = Object.freeze(/** @type {const} */ ({
 /** @typedef {{ type:'store_verify_result', requestId:string, ok:boolean, reason?:string }} StoreVerifyResultEvent */
 /** @typedef {{ type:'store_op_result', requestId:string, ok:boolean, reason?:string }} StoreOpResultEvent */
 
-/** @typedef {SessionStartEvent | SessionShutdownEvent | OwnerChangedEvent | ModelChangedEvent
+/** @typedef {DerivedInputs & (SessionStartEvent | SessionShutdownEvent | OwnerChangedEvent | ModelChangedEvent
  *   | CommandEvent | UserTurnStartEvent | ToolResultEvent | ContextBuildEvent
  *   | ToolCallFoldEvent | ToolCallFailedEvent | BoundaryEvent | AgentSettledEvent
  *   | BeforeCompactEvent | CompactEvent | CompactFailedEvent | RecallUsedEvent
- *   | StorePutResultEvent | StoreVerifyResultEvent | StoreOpResultEvent} HostEvent */
+ *   | StorePutResultEvent | StoreVerifyResultEvent | StoreOpResultEvent)} HostEvent */
 
 /** @typedef {object} ReducerContext
  * @property {Readonly<object>} config
+ * @property {boolean} pinned
+ * @property {DerivedInputs} [derived]
  * @property {{ shadowPath:string, vaultDir:string, archivePathFor:(targetId:string)=>string,
  *   tmpDir:string, basename:(path:string)=>string, isAbsolute:(path:string)=>boolean,
  *   resolve:(path:string)=>string, relative:(from:string,to:string)=>string, sep:string,
