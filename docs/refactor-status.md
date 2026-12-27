@@ -1,0 +1,90 @@
+# 重构执行台账（refactor-status）
+
+> 由执行者（Codex）每完成一个任务更新一次；人工审核只看本文件 + `git log`。**不要**去勾选或修改 `docs/refactor-plan.md` 正文。
+
+## 基线锁定（只读，不得改动）
+
+| 项 | 值 |
+|---|---|
+| 仓库 / 分支 / 基线 commit | `pi-live-compact` / `main` / `746de0b`（v0.3.4） |
+| 方案文件 | `docs/refactor-plan.md` v2.1（1048 行） |
+| 方案 SHA-256 | `db0c777a8401af93338935980c3363630ba5f907788bb7c5f36dd18b46c1e5a9` |
+| 运行时 | Node v22.23.2（`node:sqlite` 首次加载有 ExperimentalWarning，Node ≥22.13 免 flag） |
+| 测试基线 | `npm test` → 265 pass（迁移/新增后总数只增不减；低于 265 打回） |
+| 当前阶段 / 分支 | P0 未开始 / 待建 `refactor/p0` |
+| 最后更新 | （任务完成时填 `YYYY-MM-DD 任务编号`） |
+
+## 执行规则速查
+
+按 `docs/refactor-prompts.md` 的任务顺序逐个执行；每个任务：读提示词 → 复述 5 行 → 改代码 → 跑验收 → 更新本表并 commit。方案冲突 → 写「偏差申请」并停，不要自行决定。
+
+## P0 行为固化（无运行时改动）
+
+| 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
+|---|---|---|---|---|---|---|
+| P0-1 | §5.1-2 | golden transcripts：8 主场景 + 2 现状基线夹具 + 离线回放器 | done | `fb99943` | golden 10/10；`npm test` 275 pass（Node v22.23.4） | - |
+| P0-2 | §5.1-3 | 行为契约冻结文档 `docs/behavior-contract.md` | todo | - | - | - |
+| P0-3 | §5.1-4 | 265 测试可迁移性盘点 `docs/test-migration-inventory.md` | todo | - | - | - |
+| P0-4 | §5.1-5 | 基准基线记录 `docs/refactor-baseline.md` + replay 统计 | todo | - | - | - |
+| P0-5 | §5.1-1 | 真实宿主 CI 门禁加固（固定版本矩阵、缓存、golden、pack dry-run） | todo | - | - | - |
+
+## P1 抽核心、换装配（行为零变化）
+
+| 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
+|---|---|---|---|---|---|---|
+| P1-1 | §5.2-1 | `src/{core,adapters,app}` 骨架 + `core/protocol.js` + `core/ports/*` + `test/boundaries.test.mjs` | todo | - | - | - |
+| P1-2a | §5.2-2 | `plan.mjs` → `core/model/tokens.js`、`core/planner/cards.js`、`core/planner/l2.js`；`extension.js` messageTokens/batchCost → `core/model/message-tokens.js`；env → `app/config.js` | todo | - | - | - |
+| P1-2b | §5.2-2 | 归档/估算/消息/清单：`penro-ids`、`penro-structure-view`、`penro-read-targets`、`penro-directory`、`penro-estimators`、`penro-route`、`penro-fold` 清单纯函数、`extension.js` `itemsFromProjection` | todo | - | - | - |
+| P1-2c | §5.2-2 | 策略域：`penro-policy`、`penro-presets`、`penro-rates`、`penro-fold` 其余纯函数 → `core/policy/{decide,pricing,fold-plan,notice}.js`；`resolvePreset` env 上移 `app/config.js` | todo | - | - | - |
+| P1-2d | §5.2-2 | 规划/守卫/召回纯渲染：`penro-ingress` → `core/planner/l1.js`；`pi-compaction` → `core/planner/compact-guard.js`；`recall.mjs` 纯渲染 → `core/archive/readable.js` | todo | - | - | - |
+| P1-3 | §5.2-3 | `PenroSessionController` → `SessionSnapshot` + `core/policy/reducer.js`（§4.3 全字段、§4.3.2 事件表） | todo | - | - | - |
+| P1-4a | §5.2-4 | `StorePort` v3 包装（`adapters/store/v3.js`、`prefs.js`、`adapters/trace/jsonl.js`、`test/support/memory-store.js`） | todo | - | - | - |
+| P1-4b | §5.2-4 | Pi 适配器与装配拆分（`adapters/pi/*`、`app/{engine,compose,runtime,config}.js`、`src/index.js`、`package.json` 入口）+ `ENGINE=core\|legacy` 默认 legacy | todo | - | - | - |
+| P1-5 | §5.2-5 | 差分测试（snapshot 全字段/StoreOp/HostEffect/stats）+ 属性测试 + 265 迁移测试（core 与 legacy 双跑） | todo | - | - | - |
+| P1-6 | §5.2-6 | 默认 `ENGINE=core` + P1 阶段验收收尾（旧文件仍保留） | todo | - | - | - |
+
+## P2 换底层、修账（行为变更仅限 §5.5 B-1..B-6）
+
+| 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
+|---|---|---|---|---|---|---|
+| P2-1 | §5.3-1 | BudgetLedger：聚合校准、`price()` 上下界、保守门、batchCost lower/upper；B-1/B-2 先 `POLICY_SHADOW=1` 影子 | todo | - | - | - |
+| P2-2a | §5.3-2 | 存储 v4：`v4.js` + `sqlite-index.js`（SQLite/WAL/FTS5 trigram、CAS blob、流式 4 MiB 读、64 MiB 上限、配额、session_refs、GC、原子写/fsync/自检） | todo | - | - | - |
+| P2-2b | §5.3-2 | `v3-read.js` 双读与冲突规则 + `search.js`（FTS 候选预筛 + matcher 复核）+ `STORE=auto\|v3\|v4`（auto 验收前解析 v3.js） | todo | - | - | - |
+| P2-3 | §5.3-3 | `decide()` 拆为 ≤100 行纯函数流水线，`policyNext` 逐字段差分等价 | todo | - | - | - |
+| P2-4 | §5.3-4 | Effect 账本落地：`l2_cut`/`l3_fold`、`mismatch` 直拉黑、L3 commit 四类失败、`excluded/missed`、`targetsFromProjection`/`syncRefs` | todo | - | - | - |
+| P2-5 | §5.3-5 | 消除孤儿备份：`planCuts` 先过 `renderCut` 再 `putMany` | todo | - | - | - |
+| P2-6 | §5.3-6 | B-4 `isPersisted` 保守化（缺省按内存会话）+ `persist_probe_missing` 夹具 | todo | - | - | - |
+| P2-7 | §5.3-7 | B-6 `unsupported` 降级 + 每回合重探 + `contract-warn` 徽标 + `unsupported_recover` 夹具 | todo | - | - | - |
+| P2-8 | §5.3-8/9 | B-1..B-6 用例、影子对比 ≥10 次后翻 B-1/B-2 默认、`STORE=auto` 切 v4、基准/性能验收 | todo | - | - | - |
+
+## P3 可观测 + 仿真门禁（可延后独立发版）
+
+| 任务 | 方案条目 | 内容 | 状态 | commit | 验收摘要 | 偏差 |
+|---|---|---|---|---|---|---|
+| P3-1 | §5.4-1 | `/live-compact why [N]` + 内存环形 trace + 状态徽标 | todo | - | - | - |
+| P3-2 | §5.4-2 | 错误四分类 + UI 提示一次 + `events.jsonl` 新字段 | todo | - | - | - |
+| P3-3 | §5.4-3 | 离线仿真门禁 `test/simulate.mjs` + CI artifact + 阈值失败 | todo | - | - | - |
+| P3-4 | §5.4-4/5 | 影子模式展示接入 + README/CHANGELOG 更新 + P3 验收收尾 | todo | - | - | - |
+
+## 阶段验收记录
+
+| 阶段 | 验收项（摘自方案 §5 验收） | 状态 | 证据（命令/输出摘要/CI run） |
+|---|---|---|---|
+| P0 | golden 离线重放与现网一致；契约文档逐条核对；CI 门禁、`npm pack --dry-run` 绿 | todo | - |
+| P1 | 265 迁移 + 差分 + 属性 + 边界测试全绿；golden 差分 0；无新增依赖；pack 清单符合预期 | todo | - |
+| P2 | 存储 v4 全部集成/崩溃/并发/双读通过；decide 差分 0；B-1..B-6 单独断言；基准 ≥98%；auto 翻转 | todo | - |
+| P3 | `/why` 覆盖任意 skip；仿真门禁连续 10 次全绿且耗时 p95 ≤ 基线 +10%；影子数据接入报告 | todo | - |
+
+## 偏差申请（方案与源码/实测冲突时填写，然后停止等待人工确认）
+
+> 格式：`[任务编号] 日期 | 方案章节/行号 | 冲突点（源码文件:行号 + 事实） | 建议处理 | 人工结论`
+>
+> 例：`[P1-2a] 2026-12-28 | §4.11 plan.mjs:333 | 实际 env 名为 X，文档写 Y | 按源码 X 实现，请确认 | 待确认`
+
+- （暂无）
+
+## 已批准偏差（仅人工确认后由人工或按指示填写）
+
+| 任务 | 日期 | 偏差内容 | 批准依据 |
+|---|---|---|---|
+| - | - | - | - |
