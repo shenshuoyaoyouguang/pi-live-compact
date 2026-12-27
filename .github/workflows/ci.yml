@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'feat/**', 'release/**']
+    branches: [main, 'feat/**', 'release/**', 'refactor/**']
   pull_request:
   workflow_dispatch:
 
@@ -29,7 +29,39 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+      - run: npm run test:golden
+      - uses: actions/cache/restore@v4
+        id: hosts
+        with:
+          path: .compat/
+          key: pi-${{ matrix.os }}-node${{ matrix.node }}-${{ hashFiles('test/compat.mjs', 'test/billion-compat.mjs') }}
+          restore-keys: pi-${{ matrix.os }}-node${{ matrix.node }}-
+      - name: Warm pinned Pi hosts and latest stable 1.x
+        run: npm run test:compat -- --warm
       - run: npm run test:compat
+        env:
+          npm_config_offline: 'true'
       - run: node test/billion-compat.mjs
         if: runner.os != 'Windows' && matrix.node == 22
-      - run: npm pack --dry-run
+      - uses: actions/cache/save@v4
+        if: steps.hosts.outputs.cache-matched-key != format('{0}-{1}', steps.hosts.outputs.cache-primary-key, hashFiles('.compat/latest-1.x'))
+        with:
+          path: .compat/
+          key: ${{ steps.hosts.outputs.cache-primary-key }}-${{ hashFiles('.compat/latest-1.x') }}
+      - name: Check published files and Pi entry points
+        shell: bash
+        run: |
+          npm pack --dry-run --json | node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { execFileSync } from "node:child_process";
+            import { readFileSync } from "node:fs";
+            const [{ files }] = JSON.parse(readFileSync(0, "utf8"));
+            const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+            const sources = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" })
+              .trim().split(/\r?\n/).filter(path => /\.m?js$/.test(path));
+            const expected = ["package.json", ...pkg.files.filter(path => path !== "src"), ...sources];
+            const packed = files.map(file => file.path);
+            assert.deepEqual(packed.sort(), expected.sort());
+            for (const entry of pkg.pi.extensions) assert.ok(packed.includes(entry.replace(/^\.\//, "")), entry);
+            console.log("PASS package", packed.length, "files", pkg.pi.extensions);
+          '

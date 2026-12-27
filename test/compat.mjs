@@ -1,7 +1,7 @@
 import { checkSession } from "./pi-session.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -11,6 +11,9 @@ import { isCard } from "../src/plan.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const cache = join(root, ".compat");
 const packageName = "@earendil-works/pi-coding-agent";
+const latestFile = join(cache, "latest-1.x");
+const stableV1 = /^1\.\d+\.\d+$/;
+let offline = process.env.npm_config_offline === "true";
 mkdirSync(cache, { recursive: true });
 
 function npm(args) {
@@ -28,17 +31,39 @@ function npm(args) {
   throw new Error(result.error?.code || stderr || `npm exited with status ${result.status}`);
 }
 
+function latestV1() {
+  if (!offline) {
+    let output;
+    try {
+      output = npm(["view", packageName, "versions", "--json", "--fetch-retries=1", "--fetch-timeout=15000"]);
+    } catch (error) {
+      if (!existsSync(latestFile)) throw error;
+      console.warn("Pi registry unavailable, using the last warmed matrix:", error.message);
+      offline = true;
+    }
+    if (!offline) {
+      const versions = JSON.parse(output).filter(v => stableV1.test(v));
+      if (!versions.length) throw new Error("No stable Pi 1.x release found");
+      return versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+    }
+  }
+  // Only reuse a complete matrix. Old cache directories may contain unrelated versions.
+  if (!existsSync(latestFile)) throw new Error("No cached Pi matrix. Run npm run test:compat -- --warm online first.");
+  const latest = readFileSync(latestFile, "utf8").trim();
+  if (!stableV1.test(latest)) throw new Error("Invalid cached Pi 1.x version");
+  return latest;
+}
+
 function hostModule(version) {
   const tarball = join(cache, `earendil-works-pi-coding-agent-${version}.tgz`);
   const install = join(cache, version);
   const module = join(install, "node_modules", packageName, "dist/core/session-manager.js");
-  if (process.env.npm_config_offline === "true" && existsSync(module)) return module;
+  if (existsSync(module)) return module;
+  if (offline) throw new Error(`Pi ${version} is missing from the offline cache. Run npm run test:compat -- --warm online first.`);
   const network = ["--fetch-retries=1", "--fetch-timeout=15000"];
   if (!existsSync(tarball)) npm(["pack", `${packageName}@${version}`, "--ignore-scripts", ...network]);
-  if (!existsSync(module)) {
-    mkdirSync(install, { recursive: true });
-    npm(["install", "--prefix", install, "--ignore-scripts", "--no-save", "--no-package-lock", "--no-audit", "--no-fund", ...network, tarball]);
-  }
+  mkdirSync(install, { recursive: true });
+  npm(["install", "--prefix", install, "--ignore-scripts", "--no-save", "--no-package-lock", "--no-audit", "--no-fund", ...network, tarball]);
   return module;
 }
 
@@ -352,30 +377,24 @@ for (const key of Object.keys(process.env)) if (key.startsWith("PI_LIVE_COMPACT_
 process.env.PI_LIVE_COMPACT_LOG = join(logs, "events.jsonl");
 process.env.PI_LIVE_COMPACT_SHADOW = join(logs, "shadow");
 try {
-  const matrix = new Set(["1.5.2", "1.7.0", "1.11.0"]);
-  if (process.env.npm_config_offline === "true") {
-    console.log("Offline mode, testing pinned and cached Pi hosts without a registry lookup");
-    for (const v of readdirSync(cache)) if (/^1\.\d+\.\d+$/.test(v)) matrix.add(v);
-  } else {
-    console.log("Checking Pi registry versions");
-    const { version: latest, versions } = JSON.parse(npm(["view", packageName, "version", "versions", "--json",
-      "--fetch-retries=1", "--fetch-timeout=15000"]));
-    const last1 = versions.filter(v => /^1\.\d+\.\d+$/.test(v)).at(-1);
-    console.log("Registry latest", latest, "last 1.x", last1);
-    matrix.add(last1).add(latest);
-  }
+  const latest = latestV1();
+  const matrix = new Set(["1.5.2", "1.7.0", "1.11.0", latest]);
+  const warm = process.argv.includes("--warm");
+  console.log(offline ? "Cached Pi 1.x matrix" : "Pi 1.x matrix", [...matrix].join(", "));
   for (const version of matrix) {
-    console.log("Testing Pi", version);
+    console.log(warm ? "Preparing Pi" : "Testing Pi", version);
     const module = hostModule(version);
     const core = dirname(module);
     const scope = join(cache, version, "node_modules/@earendil-works");
     assert.equal(JSON.parse(readFileSync(join(core, "../../package.json"), "utf8")).version, version);
+    if (warm) continue;
     const host = await load(module);
     await checkHost(host, core);
     await checkFold(version, host, core, scope, logs);
     await checkSession(core, join(logs, version + "-sdk"));
     console.log(`PASS Pi ${version} (L1, L2, L3, guarded pressure, range shorthand, null elision, /live-compact statusbar and disable/enable reload, fork isolation, threshold, validation, runner, AgentSession, disk reopen, Anthropic + OpenAI Completions + Responses + Google offline payloads)`);
   }
+  if (!offline) writeFileSync(latestFile, latest + "\n");
 } finally {
   rmSync(logs, { recursive: true, force: true });
 }
